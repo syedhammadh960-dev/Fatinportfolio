@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hadia Fatima | Full Stack Developer & Software Engineer</title>
+    <meta name="description"
+        content="Professional portfolio of Hadia Fatima - Expert Full Stack Developer specializing in MERN, .NET MAUI, and Mobile Development">
+
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <!-- jsPDF Library for CV Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Add this script in the head section after your existing scripts -->
+    <script>
+        // API Configuration
+        const API_BASE_URL = window.location.hostname === 'localhost'
+            ? 'http://localhost:3000/api'
+            : '/api'; // For Vercel deployment
+
+        const API_ENDPOINTS = {
+            PERSONAL_INFO: `${API_BASE_URL}/personal-info`,
+            ABOUT: `${API_BASE_URL}/about`,
+            SKILLS: `${API_BASE_URL}/skills`,
+            PROJECTS: `${API_BASE_URL}/projects`,
+            EXPERIENCE: `${API_BASE_URL}/experience`,
+            CONTACT: `${API_BASE_URL}/contact`,
+            HEALTH: `${API_BASE_URL}/health`
+        };
+    </script>
+</head>
+
+<body>
+    <!-- Theme Switcher -->
+    <div class="theme-switcher">
+        <button id="themeToggle" class="theme-toggle-btn" aria-label="Toggle dark/light mode">
+            <i class="fas fa-moon"></i>
+            <span class="theme-text">Dark Mode</span>
+        </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="#home" class="logo">Hadia<span>Fatima</span></a>
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="#home"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="#about"><i class="fas fa-user"></i> About</a></li>
+                <li><a href="#skills"><i class="fas fa-code"></i> Skills</a></li>
+                <li><a href="#projects"><i class="fas fa-briefcase"></i> Projects</a></li>
+                <li><a href="#experience"><i class="fas fa-graduation-cap"></i> Experience</a></li>
+                <li><a href="#contact" class="btn-nav"><i class="fas fa-envelope"></i> Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h4 class="hero-subtitle"><i class="fas fa-hand-wave"></i> Hello, I'm</h4>
+                    <h1 class="hero-title">Hadia Fatima</h1>
+                    <h2 class="hero-role">Full Stack Developer & Software Engineer</h2>
+                    <p class="hero-description">
+                        Crafting digital solutions with precision, innovation, and technical excellence.
+                        With professional experience in software development and a passion for creating
+                        impactful applications across multiple platforms.
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="#projects" class="btn btn-primary">
+                            <i class="fas fa-eye"></i> View My Work
+                        </a>
+                        <button class="btn btn-secondary" id="generateCVBtn">
+                            <i class="fas fa-download"></i> Download CV
+                        </button>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <h3>15+</h3>
+                            <p>Projects Completed</p>
+                        </div>
+                        <div class="stat">
+                            <h3>12+</h3>
+                            <p>Technologies</p>
+                        </div>
+                        <div class="stat">
+                            <h3>2+</h3>
+                            <p>Years Experience</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <div class="image-wrapper">
+
+                        <img src="images/hadia.jpeg" alt="Hadia Fatima" class="profile-image">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CV Template (Hidden) -->
+    <div id="cvTemplate" style="display: none;">
+        <div class="cv-container">
+            <!-- CV content will be generated here -->
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">About Me</h2>
+                <p class="section-subtitle">My Journey in Technology</p>
+            </div>
+            <div class="about-content">
+                <div class="about-text">
+                    <h3><i class="fas fa-rocket"></i> Driven by Innovation, Powered by Precision</h3>
+                    <p>
+                        I am a dedicated Computer Science student at Qarshi University with professional
+                        experience in full-stack development. My journey combines academic excellence with
+                        real-world software house experience, giving me a unique perspective on creating
+                        practical, efficient solutions.
+                    </p>
+                    <p>
+                        I specialize in transforming complex problems into elegant digital solutions,
+                        with expertise spanning from mobile applications using Flutter and React Native
+                        to robust web platforms with MERN and .NET stacks.
+                    </p>
+
+                    <div class="education">
+                        <h4><i class="fas fa-graduation-cap"></i> Education & Academic Journey</h4>
+                        <div class="education-item">
+                            <div class="edu-icon">
+                                <i class="fas fa-university"></i>
+                            </div>
+                            <div class="edu-content">
+                                <h5>BSCS - Computer Science</h5>
+                                <p class="institution">Qarshi University, Lahore</p>
+                                <p class="duration">Currently in 5th Semester | 2022 - Present</p>
+                                <p class="edu-details">Specializing in Software Engineering, Data Structures, and
+                                    Algorithms</p>
+                            </div>
+                        </div>
+                        <div class="education-item">
+                            <div class="edu-icon">
+                                <i class="fas fa-school"></i>
+                            </div>
+                            <div class="edu-content">
+                                <h5>FSc Engineering</h5>
+                                <p class="institution">Punjab College</p>
+                                <p class="duration">2020 - 2022</p>
+                                <p class="edu-details">Mathematics, Physics, Chemistry | 95% Aggregate</p>
+                            </div>
+                        </div>
+                        <div class="education-item">
+                            <div class="edu-icon">
+                                <i class="fas fa-school"></i>
+                            </div>
+                            <div class="edu-content">
+                                <h5>Matriculation (Science)</h5>
+                                <p class="institution">Khayaban Public School</p>
+                                <p class="duration">2018 - 2020</p>
+                                <p class="edu-details">Computer Science, Mathematics, Physics | 98% Aggregate</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-info">
+                    <div class="info-card">
+                        <i class="fas fa-briefcase"></i>
+                        <h4>Professional Experience</h4>
+                        <p><strong>Software House Developer</strong></p>
+                        <p>Website Development Specialist</p>
+                        <p class="exp-duration">After 4th Semester - Present</p>
+                        <ul class="exp-list">
+                            <li>Full-stack web development</li>
+                            <li>Client project delivery</li>
+                            <li>Team collaboration</li>
+                        </ul>
+                    </div>
+                    <div class="info-card">
+                        <i class="fas fa-trophy"></i>
+                        <h4>Achievements & Certifications</h4>
+                        <p><strong>Technical Excellence</strong></p>
+                        <ul class="achievement-list">
+                            <li>Multiple Complex Projects Delivered</li>
+                            <li>Full Stack Development Expertise</li>
+                            <li>Mobile App Development</li>
+                            <li>Database Management Systems</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section class="skills" id="skills">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Technical Expertise</h2>
+                <p class="section-subtitle">Mastering the Tools of Innovation</p>
+            </div>
+
+            <div class="skills-categories">
+                <!-- Programming Languages -->
+                <div class="skill-category">
+                    <h3><i class="fas fa-code"></i> Programming Languages</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag"><i class="fab fa-java"></i> Java</span>
+                        <span class="skill-tag"><i class="fas fa-c"></i> C++</span>
+                        <span class="skill-tag"><i class="fas fa-c"></i> C#</span>
+                        <span class="skill-tag"><i class="fab fa-python"></i> Python</span>
+                        <span class="skill-tag"><i class="fab fa-php"></i> PHP</span>
+                        <span class="skill-tag"><i class="fab fa-js"></i> JavaScript</span>
+                        <span class="skill-tag"><i class="fas fa-d"></i> Dart</span>
+                        <span class="skill-tag"><i class="fab fa-android"></i> Kotlin</span>
+                    </div>
+                </div>
+
+                <!-- Web Development -->
+                <div class="skill-category">
+                    <h3><i class="fas fa-globe"></i> Web Development</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag"><i class="fab fa-html5"></i> HTML5</span>
+                        <span class="skill-tag"><i class="fab fa-css3-alt"></i> CSS3</span>
+                        <span class="skill-tag"><i class="fab fa-bootstrap"></i> Bootstrap</span>
+                        <span class="skill-tag"><i class="fab fa-react"></i> React</span>
+                        <span class="skill-tag"><i class="fab fa-node-js"></i> Node.js</span>
+                        <span class="skill-tag">Express.js</span>
+                        <span class="skill-tag"><i class="fas fa-database"></i> MongoDB</span>
+                        <span class="skill-tag">MERN Stack</span>
+                    </div>
+                </div>
+
+                <!-- Mobile Development -->
+                <div class="skill-category">
+                    <h3><i class="fas fa-mobile-alt"></i> Mobile Development</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag"><i class="fas fa-mobile"></i> Flutter</span>
+                        <span class="skill-tag"><i class="fab fa-react"></i> React Native</span>
+                        <span class="skill-tag"><i class="fab fa-windows"></i> .NET MAUI</span>
+                        <span class="skill-tag"><i class="fab fa-android"></i> Android</span>
+                    </div>
+                </div>
+
+                <!-- Databases -->
+                <div class="skill-category">
+                    <h3><i class="fas fa-database"></i> Databases</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag"><i class="fas fa-database"></i> MySQL</span>
+                        <span class="skill-tag"><i class="fas fa-database"></i> MongoDB</span>
+                        <span class="skill-tag">SQLite</span>
+                        <span class="skill-tag">Oracle SQL</span>
+                        <span class="skill-tag"><i class="fas fa-fire"></i> Firebase</span>
+                        <span class="skill-tag">SQL</span>
+                    </div>
+                </div>
+
+                <!-- Additional Skills -->
+                <div class="skill-category">
+                    <h3><i class="fas fa-tools"></i> Additional Expertise</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag"><i class="fas fa-palette"></i> UI/UX Design</span>
+                        <span class="skill-tag"><i class="fas fa-file-alt"></i> Technical Writing</span>
+                        <span class="skill-tag"><i class="fas fa-bug"></i> Software Testing</span>
+                        <span class="skill-tag"><i class="fas fa-exchange-alt"></i> API Integration</span>
+                        <span class="skill-tag"><i class="fab fa-git-alt"></i> Git</span>
+                        <span class="skill-tag"><i class="fas fa-network-wired"></i> Socket Programming</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section class="projects" id="projects">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Featured Projects</h2>
+                <p class="section-subtitle">Showcasing Technical Excellence & Innovation</p>
+            </div>
+
+            <div class="project-filters">
+                <button class="filter-btn active" data-filter="all">All Projects</button>
+                <button class="filter-btn" data-filter="mobile">Mobile Apps</button>
+                <button class="filter-btn" data-filter="web">Web Applications</button>
+                <button class="filter-btn" data-filter="desktop">Desktop Apps</button>
+                <button class="filter-btn" data-filter="commercial">Commercial</button>
+            </div>
+
+            <div class="projects-grid">
+                <!-- Ruhaniyat App -->
+                <div class="project-card" data-category="mobile commercial">
+                    <div class="project-image" style="background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);">
+                        <i class="fas fa-mosque"></i>
+                    </div>
+                    <div class="project-content">
+                        <h3>Ruhaniyat App</h3>
+                        <p>Commercial Android application featuring religious content including naats, historical
+                            moments, Surah, and Hadith powered by Kotlin and Firebase.</p>
+                        <div class="project-tech">
+                            <span>Kotlin</span>
+                            <span>Firebase</span>
+                            <span>Android</span>
+                            <span>Commercial</span>
+                        </div>
+                        <div class="project-links">
+                            <span class="project-type"><i class="fas fa-store"></i> Commercial Project</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FoodieO Recipe App -->
+                <div class="project-card" data-category="mobile">
+                    <div class="project-image" style="background: linear-gradient(135deg, #FF416C 0%, #FF4B2B 100%);">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <div class="project-content">
+                        <h3>FoodieO Recipe App</h3>
+                        <p>.NET MAUI mobile application with API integration for trending recipes, meal planning, and
+                            culinary exploration.</p>
+                        <div class="project-tech">
+                            <span>.NET MAUI</span>
+                            <span>C#</span>
+                            <span>API</span>
+                            <span>Mobile</span>
+                        </div>
+                        <div class="project-links">
+                            <span class="project-type"><i class="fas fa-users"></i> Group Project</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IT Manager -->
+                <div class="project-card" data-category="web">
+                    <div class="project-image" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                        <i class="fas fa-network-wired"></i>
+                    </div>
+                    <div class="project-content">
+                        <h3>IT Manager</h3>
+                        <p>Maven-based Java web application enabling file transfer and editing among connected clients
+                            in a networked environment.</p>
+                        <div class="project-tech">
+                            <span>Java</span>
+                            <span>Maven</span>
+                            <span>Web</span>
+                            <span>Networking</span>
+                        </div>
+                        <div class="project-links">
+                            <span class="project-type"><i class="fas fa-users"></i> Group Project</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Library Management System -->
+                <div class="project-card" data-category="desktop">
+                    <div class="project-image" style="background: linear-gradient(135deg, #654ea3 0%, #da98b4 100%);">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="project-content">
+                        <h3>Library Management System</h3>
+                        <p>C# UI-based application leveraging OOP concepts for comprehensive library operations
+                            management.</p>
+                        <div class="project-tech">
+                            <span>C#</span>
+                            <span>.NET</span>
+                            <span>OOP</span>
+                            <span>Desktop</span>
+                        </div>
+                        <div class="project-links">
+                            <span class="project-type"><i class="fas fa-users"></i> Group Project</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Macro Assistant App -->
+                <div class="project-card" data-category="mobile">
+                    <div class="project-image" style="background: linear-gradient(135deg, #FC466B 0%, #3F5EFB 100%);">
+                        <i class="fas fa-dumbbell"></i>
+                    </div>
+                    <div class="project-content">
+                        <h3>Macro Assistant App</h3>
+                        <p>Fitness-oriented Android app with nutrient tracking, real-time search, and reminders using
+                            Kotlin and Firebase.</p>
+                        <div class="project-tech">
+                            <span>Kotlin</span>
+                            <span>Firebase</span>
+                            <span>Android</span>
+                            <span>Fitness</span>
+                        </div>
+                        <div class="project-links">
+                            <span class="project-type"><i class="fas fa-user"></i> Solo Project</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plant Assistant App -->
+                <div class="project-card" data-category="mobile">
+                    <div class="project-image" style="background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div class="project-content">
+                        <h3>Plant Assistant App</h3>
+                        <p>Android application with SQLite and Firebase, offering plant care reminders and API-driven
+                            plant information.</p>
+                        <div class="project-tech">
+                            <span>Kotlin</span>
+                            <span>SQLite</span>
+                            <span>Firebase</span>
+                            <span>API</span>
+                        </div>
+                        <div class="project-links">
+                            <span class="project-type"><i class="fas fa-user"></i> Solo Project</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gift Delivery App -->
+                <div class="project-card" data-category="web">
+                    <div class="project-image" style="background: linear-gradient(135deg, #f46b45 0%, #eea849 100%);">
+                        <i class="fas fa-gift"></i>
+                    </div>
+                    <div class="project-content">
+                        <h3>Gift Delivery App</h3>
+                        <p>Hybrid application using jQuery, JavaScript, and MongoDB Atlas for seamless gift delivery
+                            operations.</p>
+                        <div class="project-tech">
+                            <span>JavaScript</span>
+                            <span>jQuery</span>
+                            <span>MongoDB</span>
+                            <span>Web</span>
+                        </div>
+                        <div class="project-links">
+                            <span class="project-type"><i class="fas fa-handshake"></i> Client Project</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- University Management System -->
+                <div class="project-card" data-category="desktop">
+                    <div class="project-image" style="background: linear-gradient(135deg, #0575E6 0%, #021B79 100%);">
+                        <i class="fas fa-university"></i>
+                    </div>
+                    <div class="project-content">
+                        <h3>University Management System</h3>
+                        <p>Console-based Java application demonstrating complex data structures and algorithms for
+                            academic management.</p>
+                        <div class="project-tech">
+                            <span>Java</span>
+                            <span>DSA</span>
+                            <span>Console</span>
+                            <span>Desktop</span>
+                        </div>
+                        <div class="project-links">
+                            <span class="project-type"><i class="fas fa-user"></i> Solo Project</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- .NET Food Website -->
+                <div class="project-card" data-category="web">
+                    <div class="project-image" style="background: linear-gradient(135deg, #FF512F 0%, #F09819 100%);">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <div class="project-content">
+                        <h3>.NET Food Website</h3>
+                        <p>Web application built with .NET and C# providing food-related functionalities including
+                            recipes, restaurants, and food delivery.</p>
+                        <div class="project-tech">
+                            <span>.NET</span>
+                            <span>C#</span>
+                            <span>Web</span>
+                            <span>Database</span>
+                        </div>
+                        <div class="project-links">
+                            <span class="project-type"><i class="fas fa-users"></i> Group Project</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Socket-Based Calculator -->
+                <div class="project-card" data-category="desktop">
+                    <div class="project-image"
+                        style="background: linear-gradient(135deg, #8A2387 0%, #E94057 50%, #F27121 100%);">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <div class="project-content">
+                        <h3>Socket-Based Calculator</h3>
+                        <p>A Java UI-based calculator using socket programming for real-time computation and
+                            communication between client and server.</p>
+                        <div class="project-tech">
+                            <span>Java</span>
+                            <span>Socket Programming</span>
+                            <span>UI</span>
+                            <span>Networking</span>
+                        </div>
+                        <div class="project-links">
+                            <span class="project-type"><i class="fas fa-users"></i> Group Project</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Animals App -->
+                <div class="project-card" data-category="mobile">
+                    <div class="project-image" style="background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);">
+                        <i class="fas fa-paw"></i>
+                    </div>
+                    <div class="project-content">
+                        <h3>Animals App</h3>
+                        <p>A feature-rich .NET MAUI mobile app with API integration for animal-related information,
+                            facts, and conservation awareness.</p>
+                        <div class="project-tech">
+                            <span>.NET MAUI</span>
+                            <span>C#</span>
+                            <span>API</span>
+                            <span>Mobile</span>
+                        </div>
+                        <div class="project-links">
+                            <span class="project-type"><i class="fas fa-users"></i> Group Project</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section class="experience" id="experience">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Professional Journey</h2>
+                <p class="section-subtitle">Where Theory Meets Practice</p>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-header">
+                            <h3><i class="fas fa-laptop-code"></i> Software House Developer</h3>
+                            <span class="timeline-badge">Professional</span>
+                        </div>
+                        <p class="timeline-company">Website Development Specialist</p>
+                        <p class="timeline-date"><i class="far fa-calendar"></i> After 4th Semester - Present</p>
+                        <p>Gained hands-on experience in website development, working on real client projects and
+                            contributing to production-level code.</p>
+                        <ul class="timeline-list">
+                            <li><i class="fas fa-check-circle"></i> Specialized in full-stack web development</li>
+                            <li><i class="fas fa-check-circle"></i> Worked with modern frameworks and technologies</li>
+                            <li><i class="fas fa-check-circle"></i> Collaborated with professional development teams
+                            </li>
+                            <li><i class="fas fa-check-circle"></i> Delivered client projects on time</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-header">
+                            <h3><i class="fas fa-graduation-cap"></i> Academic Excellence</h3>
+                            <span class="timeline-badge">Education</span>
+                        </div>
+                        <p class="timeline-company">Qarshi University, Lahore</p>
+                        <p class="timeline-date"><i class="far fa-calendar"></i> 2022 - Present (5th Semester BSCS)</p>
+                        <p>Consistently maintaining strong academic performance while building an impressive portfolio
+                            of technical projects.</p>
+                        <ul class="timeline-list">
+                            <li><i class="fas fa-check-circle"></i> Complex project development alongside studies</li>
+                            <li><i class="fas fa-check-circle"></i> Mastery of multiple programming paradigms</li>
+                            <li><i class="fas fa-check-circle"></i> Balancing academic and professional growth</li>
+                            <li><i class="fas fa-check-circle"></i> Active participation in technical coursework</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact" id="contact">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Let's Work Together</h2>
+                <p class="section-subtitle">Ready to Bring Your Vision to Life</p>
+            </div>
+
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h3><i class="fas fa-handshake"></i> Get In Touch</h3>
+                    <p>I'm currently available for freelance projects and full-time opportunities. Let's discuss how I
+                        can contribute to your next project.</p>
+
+                    <div class="contact-details">
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="contact-text">
+                                <h4>Email</h4>
+                                <p>hadiafatima471@gmail.com</p>
+                                <small>Response within 24 hours</small>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="contact-text">
+                                <h4>Location</h4>
+                                <p>Lahore, Pakistan</p>
+                                <small>Available for remote work worldwide</small>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <div class="contact-text">
+                                <h4>Education</h4>
+                                <p>BSCS at Qarshi University</p>
+                                <small>5th Semester, Computer Science</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="availability">
+                        <h4><i class="fas fa-check-circle"></i> Available For</h4>
+                        <div class="availability-tags">
+                            <span><i class="fas fa-code"></i> Full Stack Development</span>
+                            <span><i class="fas fa-mobile-alt"></i> Mobile App Development</span>
+                            <span><i class="fas fa-globe"></i> Web Applications</span>
+                            <span><i class="fas fa-palette"></i> UI/UX Design</span>
+                            <span><i class="fas fa-cogs"></i> Software Consulting</span>
+                        </div>
+                    </div>
+
+                    <div class="social-profiles">
+                        <h4><i class="fas fa-share-alt"></i> Connect With Me</h4>
+                        <div class="social-icons">
+                            <a href="#" class="social-link" title="LinkedIn">
+                                <i class="fab fa-linkedin"></i>
+                            </a>
+                            <a href="#" class="social-link" title="GitHub">
+                                <i class="fab fa-github"></i>
+                            </a>
+                            <a href="#" class="social-link" title="Twitter">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="social-link" title="Instagram">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-form">
+                    <div class="form-header">
+                        <h3><i class="fas fa-paper-plane"></i> Send Me a Message</h3>
+                        <p>Fill out the form below and I'll get back to you as soon as possible.</p>
+                    </div>
+
+                    <form action="https://formspree.io/f/mpqaabzo" method="POST" id="contactForm">
+                        <div class="form-group">
+                            <label for="name"><i class="fas fa-user"></i> Your Name</label>
+                            <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email"><i class="fas fa-envelope"></i> Email Address</label>
+                            <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="subject"><i class="fas fa-tag"></i> Subject</label>
+                            <input type="text" id="subject" name="subject"
+                                placeholder="Project inquiry or collaboration" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="message"><i class="fas fa-comment"></i> Your Message</label>
+                            <textarea id="message" name="message"
+                                placeholder="Tell me about your project requirements..." rows="6" required></textarea>
+                        </div>
+                        <div class="form-footer">
+                            <button type="submit" class="btn btn-primary submit-btn">
+                                <i class="fas fa-paper-plane"></i> Send Message
+                            </button>
+                            <p class="form-note">
+                                <i class="fas fa-info-circle"></i> I'll respond to your message within 24 hours.
+                            </p>
+                        </div>
+                    </form>
+
+                    <div class="form-success" id="formSuccess" style="display: none;">
+                        <div class="success-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h3>Message Sent Successfully!</h3>
+                        <p>Thank you for reaching out. I'll get back to you soon.</p>
+                        <button class="btn btn-secondary" id="sendAnother">Send Another Message</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <a href="#home" class="logo">Hadia<span>Fatima</span></a>
+                    <p class="footer-tagline">Full Stack Developer & Software Engineer</p>
+                    <p class="footer-motto">Crafting digital excellence with precision and innovation.</p>
+                    <div class="footer-cta">
+                        <a href="#contact" class="btn btn-primary btn-small">
+                            <i class="fas fa-envelope"></i> Hire Me
+                        </a>
+                        <button class="btn btn-secondary btn-small" id="footerCVBtn">
+                            <i class="fas fa-download"></i> Download CV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <h4><i class="fas fa-link"></i> Quick Links</h4>
+                    <ul>
+                        <li><a href="#home"><i class="fas fa-chevron-right"></i> Home</a></li>
+                        <li><a href="#about"><i class="fas fa-chevron-right"></i> About</a></li>
+                        <li><a href="#skills"><i class="fas fa-chevron-right"></i> Skills</a></li>
+                        <li><a href="#projects"><i class="fas fa-chevron-right"></i> Projects</a></li>
+                        <li><a href="#contact"><i class="fas fa-chevron-right"></i> Contact</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-contact">
+                    <h4><i class="fas fa-address-card"></i> Contact Info</h4>
+                    <div class="contact-info-item">
+                        <i class="fas fa-envelope"></i>
+                        <div>
+                            <p>Email</p>
+                            <p>hadiafatima471@gmail.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-info-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <p>Location</p>
+                            <p>Lahore, Pakistan</p>
+                        </div>
+                    </div>
+                    <div class="contact-info-item">
+                        <i class="fas fa-phone"></i>
+                        <div>
+                            <p>Available</p>
+                            <p>For Remote & On-site Projects</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="copyright">
+                    <p>&copy; <span id="currentYear"></span> Hadia Fatima. All Rights Reserved.</p>
+                    <p>Designed with <i class="fas fa-heart"></i> and coded with <i class="fas fa-code"></i></p>
+                </div>
+                <div class="footer-theme">
+                    <button id="footerThemeToggle" class="theme-toggle-btn-small">
+                        <i class="fas fa-moon"></i> Toggle Theme
+                    </button>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <!-- JavaScript Files -->
+    <script src="js/script.js"></script>
+</body>
+
+</html>

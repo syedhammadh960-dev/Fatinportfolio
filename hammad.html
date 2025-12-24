@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hammad Asif - Portfolio</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --secondary: #0ea5e9;
+            --accent: #3b82f6;
+            --dark: #0f172a;
+            --light: #ffffff;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+        }
+
+        [data-theme="dark"] {
+            --light: #0f172a;
+            --dark: #ffffff;
+            --gray-50: #1e293b;
+            --gray-100: #334155;
+            --gray-200: #475569;
+            --gray-300: #64748b;
+            --gray-700: #cbd5e1;
+            --gray-800: #e2e8f0;
+            --gray-900: #f1f5f9;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            overflow-x: hidden;
+            transition: all 0.4s ease;
+        }
+
+        #canvas3d {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.03;
+            z-index: 1;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .theme-switch {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 100;
+            background: var(--gray-50);
+            border: 2px solid var(--gray-200);
+            border-radius: 100px;
+            padding: 8px;
+            cursor: pointer;
+            display: flex;
+            gap: 5px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .theme-switch:hover {
+            transform: scale(1.05);
+        }
+
+        .theme-option {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 18px;
+        }
+
+        .theme-option.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        nav {
+            position: fixed;
+            top: 50%;
+            right: 50px;
+            transform: translateY(-50%);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--gray-300);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-dot:hover,
+        .nav-dot.active {
+            background: var(--primary);
+            transform: scale(1.5);
+        }
+
+        .nav-dot::after {
+            content: attr(data-section);
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            white-space: nowrap;
+            background: var(--dark);
+            color: var(--light);
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-size: 12px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .nav-dot:hover::after {
+            opacity: 1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            position: relative;
+            z-index: 10;
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 0;
+            position: relative;
+        }
+
+        .hero {
+            flex-direction: column;
+            text-align: center;
+            gap: 30px;
+        }
+
+        .hero-content {
+            max-width: 900px;
+        }
+
+        .greeting {
+            font-size: 1.3em;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards 0.2s;
+        }
+
+        .hero-title {
+            font-size: 5em;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards 0.4s;
+        }
+
+        .hero-subtitle {
+            font-size: 1.8em;
+            color: var(--gray-700);
+            margin-bottom: 25px;
+            font-weight: 500;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards 0.6s;
+        }
+
+        .hero-description {
+            font-size: 1.2em;
+            color: var(--gray-700);
+            line-height: 1.8;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards 0.8s;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards 1s;
+        }
+
+        .btn {
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--dark);
+            border: 2px solid var(--gray-300);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            background: var(--gray-50);
+            transform: translateY(-3px);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .section-label {
+            font-size: 0.95em;
+            color: var(--primary);
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-size: 3.5em;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 20px;
+        }
+
+        .section-description {
+            font-size: 1.2em;
+            color: var(--gray-700);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+
+        .content-wrapper {
+            width: 100%;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .about-image-container {
+            position: relative;
+        }
+
+        .about-image {
+            width: 100%;
+            height: 500px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 30px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(37, 99, 235, 0.2);
+        }
+
+        .about-image::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.1;
+        }
+
+        .about-text h3 {
+            font-size: 2em;
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .about-text p {
+            font-size: 1.1em;
+            color: var(--gray-700);
+            line-height: 1.9;
+            margin-bottom: 25px;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 30px;
+            background: var(--gray-50);
+            border-radius: 20px;
+            border: 2px solid var(--gray-200);
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.1);
+        }
+
+        .stat-number {
+            font-size: 3em;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1em;
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+
+        .skills-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+        }
+
+        .skill-category {
+            background: var(--gray-50);
+            padding: 40px 30px;
+            border-radius: 25px;
+            border: 2px solid var(--gray-200);
+            transition: all 0.4s ease;
+        }
+
+        .skill-category:hover {
+            border-color: var(--primary);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(37, 99, 235, 0.15);
+        }
+
+        .skill-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
+        }
+
+        .skill-category h4 {
+            font-size: 1.3em;
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .skill-list {
+            list-style: none;
+        }
+
+        .skill-list li {
+            padding: 10px 0;
+            color: var(--gray-700);
+            font-size: 1em;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .skill-list li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .service-card {
+            background: var(--light);
+            border: 2px solid var(--gray-200);
+            border-radius: 25px;
+            padding: 45px 35px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .service-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .service-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(37, 99, 235, 0.15);
+        }
+
+        .service-number {
+            font-size: 3em;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .service-card h3 {
+            font-size: 1.5em;
+            color: var(--dark);
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .service-card p {
+            color: var(--gray-700);
+            line-height: 1.8;
+            font-size: 1em;
+        }
+
+        .projects-grid {
+            display: grid;
+            gap: 40px;
+        }
+
+        .project-card {
+            background: var(--light);
+            border: 2px solid var(--gray-200);
+            border-radius: 25px;
+            padding: 0;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            display: grid;
+            grid-template-columns: 400px 1fr;
+        }
+
+        .project-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 20px 50px rgba(37, 99, 235, 0.15);
+            transform: translateX(10px);
+        }
+
+        .project-image {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+            color: white;
+        }
+
+        .project-content {
+            padding: 40px;
+        }
+
+        .project-content h3 {
+            font-size: 1.8em;
+            color: var(--dark);
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .project-content p {
+            color: var(--gray-700);
+            line-height: 1.8;
+            margin-bottom: 25px;
+            font-size: 1.05em;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tech-tag {
+            padding: 8px 18px;
+            background: var(--gray-50);
+            border: 2px solid var(--gray-200);
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: var(--primary);
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tech-tag:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .contact-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--gray-50);
+            border-radius: 30px;
+            padding: 60px;
+            border: 2px solid var(--gray-200);
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            margin-top: 50px;
+        }
+
+        .contact-info-card {
+            background: var(--light);
+            padding: 35px;
+            border-radius: 20px;
+            border: 2px solid var(--gray-200);
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .contact-info-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        .contact-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .contact-info-card h4 {
+            font-size: 1.1em;
+            color: var(--dark);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .contact-info-card a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 10px;
+            font-size: 1.05em;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            font-size: 1em;
+            background: var(--light);
+            color: var(--dark);
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .file-upload {
+            border: 2px dashed var(--gray-300);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--light);
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary);
+            background: var(--gray-50);
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--gray-700);
+            border-top: 2px solid var(--gray-200);
+            margin-top: 100px;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translate(-50%, 0);
+            }
+
+            50% {
+                transform: translate(-50%, 10px);
+            }
+        }
+
+        .scroll-indicator span {
+            width: 30px;
+            height: 50px;
+            border: 2px solid var(--gray-300);
+            border-radius: 25px;
+            display: block;
+            position: relative;
+        }
+
+        .scroll-indicator span::before {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: scroll 2s infinite;
+        }
+
+        @keyframes scroll {
+            0% {
+                top: 8px;
+                opacity: 1;
+            }
+
+            100% {
+                top: 30px;
+                opacity: 0;
+            }
+        }
+
+        /* MOBILE RESPONSIVE FIXES */
+        @media (max-width: 1200px) {
+            .skills-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .services-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .project-card {
+                grid-template-columns: 1fr;
+            }
+
+            .project-image {
+                height: 250px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                display: none;
+            }
+
+            .theme-switch {
+                top: 20px;
+                right: 20px;
+            }
+
+            .container {
+                padding: 0 20px !important;
+            }
+
+            section {
+                padding: 60px 0 !important;
+                min-height: auto !important;
+            }
+
+            .hero {
+                padding-top: 80px !important;
+            }
+
+            .hero-title {
+                font-size: 2.5em !important;
+                line-height: 1.2 !important;
+            }
+
+            .hero-subtitle {
+                font-size: 1.3em !important;
+            }
+
+            .hero-description {
+                font-size: 1em !important;
+                line-height: 1.6 !important;
+            }
+
+            .section-header {
+                margin-bottom: 40px !important;
+            }
+
+            .section-title {
+                font-size: 2em !important;
+                line-height: 1.2 !important;
+                margin-bottom: 15px !important;
+            }
+
+            .section-description {
+                font-size: 1em !important;
+            }
+
+            .section-header .section-label {
+                font-size: 0.85em !important;
+                margin-bottom: 10px !important;
+            }
+
+            .about-grid,
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .about-grid {
+                gap: 40px !important;
+            }
+
+            .about-image {
+                height: 300px !important;
+            }
+
+            .about-text h3 {
+                font-size: 1.6em !important;
+            }
+
+            .skills-container,
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .skills-container {
+                gap: 15px !important;
+            }
+
+            .skill-category {
+                padding: 25px 20px !important;
+            }
+
+            .skill-icon {
+                width: 50px !important;
+                height: 50px !important;
+                font-size: 22px !important;
+            }
+
+            .services-grid {
+                gap: 20px !important;
+            }
+
+            .service-card {
+                padding: 30px 20px !important;
+            }
+
+            .service-number {
+                font-size: 2.2em !important;
+            }
+
+            .stat-grid {
+                grid-template-columns: 1fr;
+                gap: 20px !important;
+            }
+
+            .stat-item {
+                padding: 20px !important;
+            }
+
+            .stat-number {
+                font-size: 2.2em !important;
+            }
+
+            .projects-grid {
+                gap: 25px !important;
+            }
+
+            .project-card {
+                gap: 0 !important;
+            }
+
+            .project-content {
+                padding: 25px !important;
+            }
+
+            .contact-container {
+                padding: 30px 20px !important;
+                margin: 0 -20px !important;
+                border-radius: 0 !important;
+                border-left: none !important;
+                border-right: none !important;
+            }
+
+            .contact-grid {
+                gap: 20px !important;
+            }
+
+            .contact-info-card {
+                padding: 25px !important;
+                flex-direction: column !important;
+                text-align: center !important;
+                gap: 15px !important;
+            }
+
+            .contact-icon {
+                margin: 0 auto !important;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+                gap: 15px !important;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+                padding: 16px 30px !important;
+            }
+
+            .form-group {
+                margin-bottom: 20px !important;
+            }
+
+            .form-group label {
+                font-size: 0.95em !important;
+            }
+
+            .form-group input,
+            .form-group textarea {
+                padding: 14px 16px !important;
+                font-size: 16px !important;
+            }
+
+            .file-upload {
+                padding: 25px !important;
+            }
+
+            #contactForm {
+                margin-top: 20px !important;
+            }
+
+            .scroll-indicator {
+                display: none !important;
+            }
+
+            footer {
+                margin-top: 50px !important;
+                padding: 30px 20px !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 2em !important;
+            }
+
+            .hero-subtitle {
+                font-size: 1.1em !important;
+            }
+
+            .section-title {
+                font-size: 1.8em !important;
+            }
+
+            .about-text h3 {
+                font-size: 1.4em !important;
+            }
+
+            .contact-info-card h4 {
+                font-size: 1em !important;
+            }
+
+            .contact-info-card a {
+                font-size: 0.9em !important;
+            }
+        }
+    </style>
+</head>
+
+<body data-theme="light">
+    <canvas id="canvas3d"></canvas>
+    <div class="noise-overlay"></div>
+
+    <div class="theme-switch">
+        <div class="theme-option active" data-theme="light" onclick="setTheme('light')">☀️</div>
+        <div class="theme-option" data-theme="dark" onclick="setTheme('dark')">🌙</div>
+    </div>
+
+    <nav>
+        <div class="nav-dot active" data-section="Home" onclick="scrollToSection(0)"></div>
+        <div class="nav-dot" data-section="About" onclick="scrollToSection(1)"></div>
+        <div class="nav-dot" data-section="Skills" onclick="scrollToSection(2)"></div>
+        <div class="nav-dot" data-section="Services" onclick="scrollToSection(3)"></div>
+        <div class="nav-dot" data-section="Projects" onclick="scrollToSection(4)"></div>
+        <div class="nav-dot" data-section="Contact" onclick="scrollToSection(5)"></div>
+    </nav>
+
+    <div class="container">
+        <section class="hero" id="home">
+            <div class="hero-content">
+                <div class="greeting">👋 Hello, I'm</div>
+                <h1 class="hero-title">Hammad Asif</h1>
+                <p class="hero-subtitle">CEO of Devzeno | Full-Stack Developer</p>
+                <p class="hero-description">
+                    Passionate software architect crafting innovative solutions across mobile, web, and desktop
+                    platforms. Specializing in Java, C#, Kotlin, and modern web technologies with expertise in
+                    microservices and scalable architectures.
+                </p>
+                <div class="cta-buttons">
+                    <button class="btn btn-primary" onclick="downloadCV()">
+                        📄 Download CV
+                    </button>
+                    <a href="#contact" class="btn btn-secondary">
+                        💬 Get In Touch
+                    </a>
+                </div>
+            </div>
+            <div class="scroll-indicator">
+                <span></span>
+            </div>
+        </section>
+
+        <section id="about">
+            <div class="content-wrapper">
+                <div class="section-header">
+                    <div class="section-label">About Me</div>
+                    <h2 class="section-title">Building Digital Excellence</h2>
+                    <p class="section-description">
+                        Driven by innovation and powered by code
+                    </p>
+                </div>
+
+                <div class="about-grid">
+                    <div class="about-image-container">
+                        <div class="about-image">
+                            <div style="font-size: 8em;">👨‍💻</div>
+                        </div>
+                    </div>
+                    <div class="about-text">
+                        <h3>CEO & Founder of Devzeno</h3>
+                        <p>
+                            Currently pursuing 5th semester in Computer Science at Qarshi University, I combine academic
+                            excellence with real-world experience. Founded Devzeno in 2024, a software house dedicated
+                            to transforming ideas into powerful digital solutions.
+                        </p>
+                        <p>
+                            With one year of intensive experience at Arktech Solution Software House, I've contributed
+                            to diverse projects spanning mobile applications, web platforms, and enterprise software
+                            using cutting-edge technologies.
+                        </p>
+                        <p>
+                            My approach blends technical expertise with creative problem-solving, ensuring every project
+                            delivers exceptional value and user experience.
+                        </p>
+
+                        <div class="stat-grid">
+                            <div class="stat-item">
+                                <div class="stat-number">12+</div>
+                                <div class="stat-label">Projects Completed</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">1+</div>
+                                <div class="stat-label">Years Experience</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">5+</div>
+                                <div class="stat-label">Technologies</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="skills">
+            <div class="content-wrapper">
+                <div class="section-header">
+                    <div class="section-label">Technical Expertise</div>
+                    <h2 class="section-title">Skills & Technologies</h2>
+                    <p class="section-description">
+                        A comprehensive toolkit for building world-class applications
+                    </p>
+                </div>
+
+                <div class="skills-container">
+                    <div class="skill-category">
+                        <div class="skill-icon">💻</div>
+                        <h4>Languages</h4>
+                        <ul class="skill-list">
+                            <li>Java</li>
+                            <li>C#</li>
+                            <li>C++</li>
+                            <li>Kotlin</li>
+                            <li>JavaScript</li>
+                            <li>HTML & CSS</li>
+                        </ul>
+                    </div>
+
+                    <div class="skill-category">
+                        <div class="skill-icon">🚀</div>
+                        <h4>Frameworks</h4>
+                        <ul class="skill-list">
+                            <li>.NET MAUI</li>
+                            <li>Android SDK</li>
+                            <li>React</li>
+                            <li>MERN Stack</li>
+                            <li>jQuery</li>
+                            <li>Node.js</li>
+                            <li>Express.js</li>
+                        </ul>
+                    </div>
+
+                    <div class="skill-category">
+                        <div class="skill-icon">🗄️</div>
+                        <h4>Databases</h4>
+                        <ul class="skill-list">
+                            <li>SQL</li>
+                            <li>SQLite</li>
+                            <li>Firebase</li>
+                            <li>MongoDB Atlas</li>
+                            <li>SQL Developer</li>
+                            <li>SQL Plus</li>
+                        </ul>
+                    </div>
+
+                    <div class="skill-category">
+                        <div class="skill-icon">⚡</div>
+                        <h4>Expertise</h4>
+                        <ul class="skill-list">
+                            <li>Mobile Dev</li>
+                            <li>Web Dev</li>
+                            <li>API Integration</li>
+                            <li>Microservices</li>
+                            <li>Game Dev</li>
+                            <li>Socket Programming</li>
+                            <li>OOP Design</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="services">
+            <div class="content-wrapper">
+                <div class="section-header">
+                    <div class="section-label">What I Offer</div>
+                    <h2 class="section-title">Services</h2>
+                    <p class="section-description">
+                        Comprehensive software solutions tailored to your needs
+                    </p>
+                </div>
+
+                <div class="services-grid">
+                    <div class="service-card">
+                        <div class="service-number">01</div>
+                        <h3>Mobile App Development</h3>
+                        <p>Native Android applications and cross-platform solutions using .NET MAUI and Kotlin.
+                            High-performance, user-centric mobile experiences with modern design and seamless
+                            functionality.</p>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-number">02</div>
+                        <h3>Full-Stack Web Development</h3>
+                        <p>End-to-end web applications using React, MERN stack, .NET, and jQuery. From responsive
+                            interfaces to robust back-end architectures with database integration.</p>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-number">03</div>
+                        <h3>Desktop Applications</h3>
+                        <p>Enterprise-grade desktop solutions using C#, .NET Framework, and Java. Intuitive interfaces
+                            designed for productivity and performance.</p>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-number">04</div>
+                        <h3>Database Solutions</h3>
+                        <p>Expert database architecture, design, and optimization using SQL, Firebase, MongoDB, and
+                            SQLite. Ensuring data integrity, security, and optimal performance.</p>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-number">05</div>
+                        <h3>API Development</h3>
+                        <p>RESTful API design, development, and third-party integration. Creating scalable and secure
+                            endpoints for modern applications with comprehensive documentation.</p>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-number">06</div>
+                        <h3>Microservices Architecture</h3>
+                        <p>Scalable microservices architecture for enterprise applications. Building distributed systems
+                            that are maintainable, resilient, and cloud-ready.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="projects">
+            <div class="content-wrapper">
+                <div class="section-header">
+                    <div class="section-label">Portfolio</div>
+                    <h2 class="section-title">Featured Projects</h2>
+                    <p class="section-description">
+                        A showcase of innovation, creativity, and technical excellence
+                    </p>
+                </div>
+
+                <div class="projects-grid">
+                    <div class="project-card">
+                        <div class="project-image">📱</div>
+                        <div class="project-content">
+                            <h3>Ruhaniyat App</h3>
+                            <p>Commercial Android application for religious content featuring naat playback with lyrics,
+                                historical Islamic moments, Firebase-powered Surah and Hadith collections with advanced
+                                search functionality, prayer time notifications, and Qibla direction compass.</p>
+                            <div class="tech-stack">
+                                <span class="tech-tag">Android</span>
+                                <span class="tech-tag">Kotlin</span>
+                                <span class="tech-tag">Firebase</span>
+                                <span class="tech-tag">REST API</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <div class="project-image">🍔</div>
+                        <div class="project-content">
+                            <h3>FoodieO Recipe App</h3>
+                            <p>Feature-rich .NET MAUI mobile application with seamless API integration for fetching
+                                trending recipes from multiple sources. Supports real-time recipe searches, meal
+                                planning, ingredient lists, and detailed nutritional information with an intuitive user
+                                interface.</p>
+                            <div class="tech-stack">
+                                <span class="tech-tag">.NET MAUI</span>
+                                <span class="tech-tag">C#</span>
+                                <span class="tech-tag">REST API</span>
+                                <span class="tech-tag">Cross-platform</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <div class="project-image">🌱</div>
+                        <div class="project-content">
+                            <h3>Plant Assistant App</h3>
+                            <p>Intelligent Android application with dual storage using SQLite for offline data and
+                                Firebase for cloud synchronization. Features plant care reminders, watering schedules,
+                                API-driven trending plant details, disease identification, and community sharing.</p>
+                            <div class="tech-stack">
+                                <span class="tech-tag">Android</span>
+                                <span class="tech-tag">Kotlin</span>
+                                <span class="tech-tag">SQLite</span>
+                                <span class="tech-tag">Firebase</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <div class="project-image">🎁</div>
+                        <div class="project-content">
+                            <h3>Gift Delivery App</h3>
+                            <p>Hybrid mobile application using jQuery and JavaScript with MongoDB Atlas for cloud-based
+                                storage, enabling seamless gift delivery operations, order tracking, payment processing,
+                                and comprehensive customer management system.</p>
+                            <div class="tech-stack">
+                                <span class="tech-tag">jQuery</span>
+                                <span class="tech-tag">JavaScript</span>
+                                <span class="tech-tag">MongoDB Atlas</span>
+                                <span class="tech-tag">Hybrid</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <div class="project-image">💪</div>
+                        <div class="project-content">
+                            <h3>Macro Assistant App</h3>
+                            <p>Comprehensive fitness tracking Android application with API integration for detailed
+                                nutrient tracking, calorie counting, real-time food search, meal planning, and
+                                customizable workout reminders with progress analytics and goal setting.</p>
+                            <div class="tech-stack">
+                                <span class="tech-tag">Android</span>
+                                <span class="tech-tag">Kotlin</span>
+                                <span class="tech-tag">Firebase</span>
+                                <span class="tech-tag">API</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <div class="project-image">📚</div>
+                        <div class="project-content">
+                            <h3>Library Management System</h3>
+                            <p>Full-featured C# UI-based application leveraging object-oriented concepts for managing
+                                comprehensive library operations including book inventory, member management,
+                                lending/return processes, and fine calculation with robust data validation.</p>
+                            <div class="tech-stack">
+                                <span class="tech-tag">C#</span>
+                                <span class="tech-tag">.NET</span>
+                                <span class="tech-tag">OOP</span>
+                                <span class="tech-tag">Windows Forms</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <div class="project-image">🎓</div>
+                        <div class="project-content">
+                            <h3>Student Attendance System</h3>
+                            <p>Sophisticated UI-based Java application featuring separate admin, student, and faculty
+                                panels. Designed using advanced OOP principles for efficient attendance tracking,
+                                reporting, analytics, and real-time data synchronization.</p>
+                            <div class="tech-stack">
+                                <span class="tech-tag">Java</span>
+                                <span class="tech-tag">Swing</span>
+                                <span class="tech-tag">OOP</span>
+                                <span class="tech-tag">MVC</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <div class="project-image">🔧</div>
+                        <div class="project-content">
+                            <h3>IT Manager</h3>
+                            <p>Sophisticated Maven-based Java web application for file transfer and collaborative
+                                editing among multiple clients connected to a central server. Features real-time
+                                synchronization, version control, and multi-user collaboration support.</p>
+                            <div class="tech-stack">
+                                <span class="tech-tag">Java</span>
+                                <span class="tech-tag">Maven</span>
+                                <span class="tech-tag">Web</span>
+                                <span class="tech-tag">Networking</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <div class="project-image">🍕</div>
+                        <div class="project-content">
+                            <h3>.NET Food Website</h3>
+                            <p>Dynamic web application built with .NET Framework, offering comprehensive food ordering
+                                functionalities, restaurant management, menu customization, order tracking, and
+                                integrated payment gateway with modern, responsive interface.</p>
+                            <div class="tech-stack">
+                                <span class="tech-tag">.NET</span>
+                                <span class="tech-tag">C#</span>
+                                <span class="tech-tag">ASP.NET</span>
+                                <span class="tech-tag">Web</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <div class="project-image">🔢</div>
+                        <div class="project-content">
+                            <h3>MASC Calculator</h3>
+                            <p>Comprehensive console-based scientific calculator built in Java, featuring advanced
+                                mathematical operations, CGPA calculations, and automated transcript generation for
+                                university result management systems with object-oriented design.</p>
+                            <div class="tech-stack">
+                                <span class="tech-tag">Java</span>
+                                <span class="tech-tag">Console</span>
+                                <span class="tech-tag">OOP</span>
+                                <span class="tech-tag">Algorithms</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <div class="project-image">🐾</div>
+                        <div class="project-content">
+                            <h3>Animals App</h3>
+                            <p>Comprehensive .NET MAUI application with advanced functionalities and API integration for
+                                animal-related information, care guides, educational features, image recognition, and
+                                detailed species information database.</p>
+                            <div class="tech-stack">
+                                <span class="tech-tag">.NET MAUI</span>
+                                <span class="tech-tag">C#</span>
+                                <span class="tech-tag">API</span>
+                                <span class="tech-tag">Mobile</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <div class="project-image">🌐</div>
+                        <div class="project-content">
+                            <h3>Socket-Based Calculator</h3>
+                            <p>Innovative UI-based calculator developed in Java using socket programming for real-time
+                                computation and client-server communication. Demonstrates distributed computing concepts
+                                with concurrent request handling and multi-threading.</p>
+                            <div class="tech-stack">
+                                <span class="tech-tag">Java</span>
+                                <span class="tech-tag">Sockets</span>
+                                <span class="tech-tag">Networking</span>
+                                <span class="tech-tag">Multi-threading</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact">
+            <div class="content-wrapper">
+                <div class="section-header">
+                    <div class="section-label">Let's Connect</div>
+                    <h2 class="section-title">Get In Touch</h2>
+                    <p class="section-description">
+                        Have a project in mind? Let's create something amazing together
+                    </p>
+                </div>
+
+                <div class="contact-container">
+                    <div class="contact-grid">
+                        <div>
+                            <div class="contact-info-card">
+                                <div class="contact-icon">📧</div>
+                                <div>
+                                    <h4>Email</h4>
+                                    <a href="mailto:syedhammadh960@gmail.com">syedhammadh960@gmail.com</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="contact-info-card">
+                                <div class="contact-icon">💼</div>
+                                <div>
+                                    <h4>LinkedIn</h4>
+                                    <a href="https://linkedin.com/in/Syedh-hammad"
+                                        target="_blank">linkedin.com/in/Syedh-hammad</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="contactForm" style="margin-top: 40px;">
+                        <div class="form-group">
+                            <label>Your Name</label>
+                            <input type="text" id="userName" placeholder="Enter your full name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Your Email</label>
+                            <input type="email" id="userEmail" placeholder="your.email@example.com" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Message</label>
+                            <textarea id="message" placeholder="Tell me about your project or inquiry..."
+                                required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Attach File (Optional)</label>
+                            <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                                <input type="file" id="fileInput">
+                                <div style="font-size: 3em; margin-bottom: 10px;">📎</div>
+                                <div id="fileLabel" style="color: var(--gray-700); font-weight: 500;">Click to upload or
+                                    drag and drop</div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 Hammad Asif. All rights reserved. Crafted with passion and code.</p>
+    </footer>
+
+    <script>
+        // Theme switching
+        function setTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            document.querySelectorAll('.theme-option').forEach(opt => {
+                opt.classList.remove('active');
+            });
+            document.querySelector(`.theme-option[data-theme="${theme}"]`).classList.add('active');
+        }
+
+        // Navigation
+        const sections = document.querySelectorAll('section');
+        const navDots = document.querySelectorAll('.nav-dot');
+
+        function scrollToSection(index) {
+            sections[index].scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach((section, index) => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 200) {
+                    current = index;
+                }
+            });
+
+            navDots.forEach((dot, index) => {
+                dot.classList.remove('active');
+                if (index === current) {
+                    dot.classList.add('active');
+                }
+            });
+        });
+
+        // Three.js Background
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({
+            canvas: document.getElementById('canvas3d'),
+            alpha: true,
+            antialias: true
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 2000;
+        const posArray = new Float32Array(particlesCount * 3);
+
+        for (let i = 0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 200;
+        }
+
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.2,
+            color: 0x2563eb,
+            transparent: true,
+            opacity: 0.5
+        });
+
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        const geometry = new THREE.TorusKnotGeometry(10, 3, 100, 16);
+        const material = new THREE.MeshBasicMaterial({
+            color: 0x0ea5e9,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.2
+        });
+        const torusKnot = new THREE.Mesh(geometry, material);
+        scene.add(torusKnot);
+
+        camera.position.z = 50;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            torusKnot.rotation.x += 0.001;
+            torusKnot.rotation.y += 0.002;
+            particlesMesh.rotation.y += 0.0005;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // File upload
+        document.getElementById('fileInput').addEventListener('change', function (e) {
+            const fileName = e.target.files[0]?.name || 'Click to upload or drag and drop';
+            document.getElementById('fileLabel').textContent = fileName;
+        });
+
+        // Contact form
+        document.getElementById('contactForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const name = document.getElementById('userName').value;
+            const email = document.getElementById('userEmail').value;
+            const message = document.getElementById('message').value;
+            const file = document.getElementById('fileInput').files[0];
+
+            let mailtoLink = `mailto:syedhammadh960@gmail.com?subject=Portfolio Contact from ${encodeURIComponent(name)}&body=${encodeURIComponent(message)}%0A%0AFrom: ${encodeURIComponent(email)}`;
+
+            if (file) {
+                mailtoLink += `%0A%0ANote: User attempted to attach file: ${encodeURIComponent(file.name)}`;
+            }
+
+            window.location.href = mailtoLink;
+            alert('Opening your email client...');
+        });
+
+        // CV Download - Modern Professional Design
+        function downloadCV() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // UPDATED COLOR SCHEME - Blue theme
+            const primaryColor = [37, 99, 235];
+            const secondaryColor = [14, 165, 233];
+            const accentColor = [59, 130, 246];
+            const darkText = [15, 23, 42];
+            const grayText = [100, 116, 139];
+            const lightGray = [226, 232, 240];
+
+            let y = 0;
+            const pageWidth = 210;
+            const pageHeight = 297;
+
+            // HEADER SECTION WITH GRADIENT BACKGROUND
+            doc.setFillColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+            doc.rect(0, 0, pageWidth, 60, 'F');
+
+            // Decorative accent bar
+            doc.setFillColor(accentColor[0], accentColor[1], accentColor[2]);
+            doc.rect(0, 55, pageWidth, 5, 'F');
+
+            // Name
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(32);
+            doc.setFont(undefined, 'bold');
+            doc.text('HAMMAD ASIF', pageWidth / 2, 25, { align: 'center' });
+
+            // Title
+            doc.setFontSize(13);
+            doc.setFont(undefined, 'normal');
+            doc.text('CEO of Devzeno | Full-Stack Developer', pageWidth / 2, 35, { align: 'center' });
+
+            // Contact Info with icons
+            doc.setFontSize(9);
+            doc.text('syedhammadh960@gmail.com  |  linkedin.com/in/Syedh-hammad', pageWidth / 2, 48, { align: 'center' });
+
+            y = 75;
+
+            // LEFT COLUMN (Skills, Education, Contact)
+            const leftColX = 15;
+            const leftColWidth = 65;
+
+            // RIGHT COLUMN (Summary, Experience, Projects)
+            const rightColX = 85;
+            const rightColWidth = 110;
+
+            // PROFESSIONAL SUMMARY - Right Column
+            doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+            doc.setFontSize(14);
+            doc.setFont(undefined, 'bold');
+            doc.text('PROFESSIONAL SUMMARY', rightColX, y);
+
+            // Decorative underline
+            doc.setDrawColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+            doc.setLineWidth(0.8);
+            doc.line(rightColX, y + 2, rightColX + 45, y + 2);
+
+            y += 8;
+            doc.setTextColor(darkText[0], darkText[1], darkText[2]);
+            doc.setFontSize(9.5);
+            doc.setFont(undefined, 'normal');
+            const summary = 'Passionate software architect with expertise in Java, C#, C++, Android, and web technologies. CEO of Devzeno, specializing in innovative software solutions. Proven track record in building scalable applications, microservices architecture, and creating exceptional user-centric experiences.';
+            const summaryLines = doc.splitTextToSize(summary, rightColWidth);
+            doc.text(summaryLines, rightColX, y);
+            y += summaryLines.length * 5 + 10;
+
+            // PROFESSIONAL EXPERIENCE - Right Column
+            doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+            doc.setFontSize(14);
+            doc.setFont(undefined, 'bold');
+            doc.text('PROFESSIONAL EXPERIENCE', rightColX, y);
+            doc.setLineWidth(0.8);
+            doc.line(rightColX, y + 2, rightColX + 55, y + 2);
+            y += 10;
+
+            // Experience 1
+            doc.setFontSize(11);
+            doc.setTextColor(darkText[0], darkText[1], darkText[2]);
+            doc.setFont(undefined, 'bold');
+            doc.text('CEO & Founder', rightColX, y);
+
+            doc.setFontSize(10);
+            doc.setTextColor(secondaryColor[0], secondaryColor[1], secondaryColor[2]);
+            doc.setFont(undefined, 'normal');
+            doc.text('Devzeno', rightColX, y + 5);
+
+            doc.setFontSize(8.5);
+            doc.setTextColor(grayText[0], grayText[1], grayText[2]);
+            doc.setFont(undefined, 'italic');
+            doc.text('2024 - Present', rightColX, y + 10);
+
+            y += 14;
+            doc.setFontSize(9);
+            doc.setFont(undefined, 'normal');
+            doc.setTextColor(darkText[0], darkText[1], darkText[2]);
+            const exp1Desc = 'Founded and leading Devzeno, a software house dedicated to delivering innovative and scalable software solutions. Overseeing end-to-end project development, team management, client relations, and strategic business growth.';
+            const exp1Lines = doc.splitTextToSize(exp1Desc, rightColWidth);
+            doc.text(exp1Lines, rightColX, y);
+            y += exp1Lines.length * 4.5 + 8;
+
+            // Experience 2
+            doc.setFontSize(11);
+            doc.setTextColor(darkText[0], darkText[1], darkText[2]);
+            doc.setFont(undefined, 'bold');
+            doc.text('Software Developer', rightColX, y);
+
+            doc.setFontSize(10);
+            doc.setTextColor(secondaryColor[0], secondaryColor[1], secondaryColor[2]);
+            doc.setFont(undefined, 'normal');
+            doc.text('Arktech Solution Software House', rightColX, y + 5);
+
+            doc.setFontSize(8.5);
+            doc.setTextColor(grayText[0], grayText[1], grayText[2]);
+            doc.setFont(undefined, 'italic');
+            doc.text('One Year Experience', rightColX, y + 10);
+
+            y += 14;
+            doc.setFontSize(9);
+            doc.setFont(undefined, 'normal');
+            doc.setTextColor(darkText[0], darkText[1], darkText[2]);
+            const exp2Desc = 'Contributed to diverse mobile and web applications using Java, C#, C++, Kotlin, and JavaScript. Collaborated on full-stack development projects, implemented critical features, optimized application performance, and participated in code reviews.';
+            const exp2Lines = doc.splitTextToSize(exp2Desc, rightColWidth);
+            doc.text(exp2Lines, rightColX, y);
+
+            // RESET Y FOR LEFT COLUMN
+            y = 75;
+
+            // TECHNICAL SKILLS - Left Column
+            doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+            doc.setFontSize(14);
+            doc.setFont(undefined, 'bold');
+            doc.text('TECHNICAL SKILLS', leftColX, y);
+            doc.setLineWidth(0.8);
+            doc.line(leftColX, y + 2, leftColX + 35, y + 2);
+            y += 10;
+
+            // Skill categories
+            const skillCategories = [
+                {
+                    title: 'LANGUAGES',
+                    skills: ['Java', 'C#', 'C++', 'Kotlin', 'JavaScript', 'HTML', 'CSS']
+                },
+                {
+                    title: 'FRAMEWORKS',
+                    skills: ['.NET MAUI', 'Android SDK', 'React', 'MERN Stack', 'jQuery', 'Node.js', 'Express.js']
+                },
+                {
+                    title: 'DATABASES',
+                    skills: ['SQL', 'SQLite', 'Firebase', 'MongoDB Atlas', 'SQL Developer']
+                },
+                {
+                    title: 'EXPERTISE',
+                    skills: ['Mobile Development', 'Web Development', 'API Integration', 'Microservices', 'Game Development', 'Socket Programming', 'OOP Design']
+                }
+            ];
+
+            skillCategories.forEach(category => {
+                doc.setFontSize(9.5);
+                doc.setFont(undefined, 'bold');
+                doc.setTextColor(secondaryColor[0], secondaryColor[1], secondaryColor[2]);
+                doc.text(category.title, leftColX, y);
+                y += 5;
+
+                category.skills.forEach(skill => {
+                    doc.setFontSize(8.5);
+                    doc.setFont(undefined, 'normal');
+                    doc.setTextColor(darkText[0], darkText[1], darkText[2]);
+
+                    // Skill badge background
+                    doc.setFillColor(248, 250, 252);
+                    doc.roundedRect(leftColX, y - 3, leftColWidth, 4.5, 1, 1, 'F');
+
+                    // FIXED: Using proper bullet character
+                    doc.text('• ' + skill, leftColX + 2, y);
+                    y += 5;
+                });
+                y += 3;
+            });
+
+            // EDUCATION - Left Column
+            y += 5;
+            doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+            doc.setFontSize(14);
+            doc.setFont(undefined, 'bold');
+            doc.text('EDUCATION', leftColX, y);
+            doc.setLineWidth(0.8);
+            doc.line(leftColX, y + 2, leftColX + 25, y + 2);
+            y += 10;
+
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'bold');
+            doc.setTextColor(darkText[0], darkText[1], darkText[2]);
+            doc.text('Bachelor of CS', leftColX, y);
+            y += 5;
+
+            doc.setFontSize(9);
+            doc.setFont(undefined, 'normal');
+            doc.setTextColor(secondaryColor[0], secondaryColor[1], secondaryColor[2]);
+            doc.text('Qarshi University', leftColX, y);
+            y += 4;
+
+            doc.setFontSize(8);
+            doc.setTextColor(grayText[0], grayText[1], grayText[2]);
+            doc.text('5th Semester', leftColX, y);
+            y += 5;
+
+            doc.setFontSize(8.5);
+            doc.setTextColor(darkText[0], darkText[1], darkText[2]);
+            const eduDesc = 'Building foundation in software development, algorithms, and modern programming.';
+            const eduLines = doc.splitTextToSize(eduDesc, leftColWidth);
+            doc.text(eduLines, leftColX, y);
+
+            // KEY ACHIEVEMENTS - Left Column
+            y += eduLines.length * 4 + 8;
+            doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+            doc.setFontSize(14);
+            doc.setFont(undefined, 'bold');
+            doc.text('KEY STATS', leftColX, y);
+            doc.setLineWidth(0.8);
+            doc.line(leftColX, y + 2, leftColX + 20, y + 2);
+            y += 10;
+
+            const stats = [
+                { label: 'Projects', value: '12+' },
+                { label: 'Experience', value: '1+ Years' },
+                { label: 'Technologies', value: '20+' }
+            ];
+
+            stats.forEach(stat => {
+                doc.setFillColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+                doc.roundedRect(leftColX, y - 3, leftColWidth, 10, 2, 2, 'F');
+
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'bold');
+                doc.setTextColor(255, 255, 255);
+                doc.text(stat.value, leftColX + 3, y + 3);
+
+                doc.setFontSize(8);
+                doc.setFont(undefined, 'normal');
+                doc.text(stat.label, leftColX + 3, y + 7);
+
+                y += 13;
+            });
+
+            // NEW PAGE FOR PROJECTS
+            doc.addPage();
+            y = 20;
+
+            // FEATURED PROJECTS HEADER
+            doc.setFillColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+            doc.rect(0, 0, pageWidth, 30, 'F');
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(18);
+            doc.setFont(undefined, 'bold');
+            doc.text('FEATURED PROJECTS', pageWidth / 2, 18, { align: 'center' });
+
+            y = 45;
+
+            const projects = [
+                {
+                    name: 'Ruhaniyat App',
+                    desc: 'Commercial Android app for religious content with naat playback, historical moments, and Firebase-powered collections.',
+                    tech: 'Android • Kotlin • Firebase • REST API',
+                    type: 'Mobile Application'
+                },
+                {
+                    name: 'FoodieO Recipe App',
+                    desc: '.NET MAUI application with API integration for trending recipes, real-time searches, and meal planning.',
+                    tech: '.NET MAUI • C# • REST API • Cross-platform',
+                    type: 'Mobile Application'
+                },
+                {
+                    name: 'Plant Assistant App',
+                    desc: 'Intelligent Android app with SQLite and Firebase for plant care reminders and disease identification.',
+                    tech: 'Android • Kotlin • SQLite • Firebase • API',
+                    type: 'Mobile Application'
+                },
+                {
+                    name: 'Gift Delivery App',
+                    desc: 'Hybrid application using jQuery and JavaScript with MongoDB for seamless gift delivery operations.',
+                    tech: 'jQuery • JavaScript • MongoDB Atlas • Hybrid',
+                    type: 'Hybrid Application'
+                },
+                {
+                    name: 'Macro Assistant App',
+                    desc: 'Fitness tracking app with API integration for nutrient tracking, meal planning, and workout reminders.',
+                    tech: 'Android • Kotlin • Firebase • Nutrition API',
+                    type: 'Mobile Application'
+                },
+                {
+                    name: 'Library Management System',
+                    desc: 'C# application for managing library operations including inventory, members, and lending processes.',
+                    tech: 'C# • .NET • OOP • Windows Forms',
+                    type: 'Desktop Application'
+                },
+                {
+                    name: 'Student Attendance System',
+                    desc: 'Java application with admin, student, and faculty panels for efficient attendance tracking.',
+                    tech: 'Java • Swing • OOP • MVC Pattern',
+                    type: 'Desktop Application'
+                },
+                {
+                    name: 'IT Manager',
+                    desc: 'Maven-based Java web app for file transfer and collaborative editing with version control.',
+                    tech: 'Java • Maven • Web • Networking',
+                    type: 'Web Application'
+                },
+                {
+                    name: '.NET Food Website',
+                    desc: 'Web application with food ordering, restaurant management, and integrated payment gateway.',
+                    tech: '.NET • C# • ASP.NET • Web Development',
+                    type: 'Web Application'
+                },
+                {
+                    name: 'MASC Calculator',
+                    desc: 'Console-based scientific calculator with CGPA calculations and transcript generation.',
+                    tech: 'Java • Console • OOP • Algorithms',
+                    type: 'Console Application'
+                }
+            ];
+
+            let projectNumber = 1;
+            projects.forEach((project, index) => {
+                if (y > 260) {
+                    doc.addPage();
+                    y = 20;
+                }
+
+                // Project card background
+                doc.setFillColor(248, 250, 252);
+                doc.roundedRect(15, y - 5, 180, 28, 3, 3, 'F');
+
+                // Project number badge
+                doc.setFillColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+                doc.circle(23, y + 2, 5, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'bold');
+                doc.text(projectNumber.toString().padStart(2, '0'), 23, y + 3, { align: 'center' });
+                projectNumber++;
+
+                // Project name
+                doc.setTextColor(darkText[0], darkText[1], darkText[2]);
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'bold');
+                doc.text(project.name, 32, y + 2);
+
+                // Project type badge
+                doc.setFontSize(7);
+                doc.setFont(undefined, 'normal');
+                doc.setTextColor(secondaryColor[0], secondaryColor[1], secondaryColor[2]);
+                const typeWidth = doc.getTextWidth(project.type);
+                doc.setFillColor(secondaryColor[0], secondaryColor[1], secondaryColor[2]);
+                doc.setGState(doc.GState({ opacity: 0.1 }));
+                doc.roundedRect(185 - typeWidth, y - 1.5, typeWidth + 4, 4, 1, 1, 'F');
+                doc.setGState(doc.GState({ opacity: 1 }));
+                doc.text(project.type, 187 - typeWidth, y + 1);
+
+                // Project description
+                doc.setFontSize(9);
+                doc.setFont(undefined, 'normal');
+                doc.setTextColor(grayText[0], grayText[1], grayText[2]);
+                const descLines = doc.splitTextToSize(project.desc, 160);
+                doc.text(descLines, 32, y + 8);
+
+                // Technologies
+                y += descLines.length * 4 + 10;
+                doc.setFontSize(8);
+                doc.setFont(undefined, 'bold');
+                doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+                doc.text('Tech Stack: ', 32, y);
+
+                doc.setFont(undefined, 'normal');
+                doc.setTextColor(darkText[0], darkText[1], darkText[2]);
+                doc.text(project.tech, 48, y);
+
+                y += 10;
+            });
+
+            // SERVICES SECTION
+            if (y > 220) {
+                doc.addPage();
+                y = 20;
+            } else {
+                y += 10;
+            }
+
+            doc.setFillColor(secondaryColor[0], secondaryColor[1], secondaryColor[2]);
+            doc.rect(0, y - 5, pageWidth, 20, 'F');
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(16);
+            doc.setFont(undefined, 'bold');
+            doc.text('SERVICES OFFERED', pageWidth / 2, y + 6, { align: 'center' });
+
+            y += 25;
+
+            const services = [
+                { num: '01', title: 'Mobile App Development', desc: 'Native Android and cross-platform solutions using .NET MAUI and Kotlin' },
+                { num: '02', title: 'Full-Stack Web Development', desc: 'End-to-end web applications using React, MERN stack, and .NET technologies' },
+                { num: '03', title: 'Desktop Applications', desc: 'Enterprise-grade desktop solutions using C#, .NET Framework, and Java' },
+                { num: '04', title: 'Database Solutions', desc: 'Expert database architecture, design, and optimization' },
+                { num: '05', title: 'API Development', desc: 'RESTful API design, development, and third-party integration' },
+                { num: '06', title: 'Microservices Architecture', desc: 'Scalable microservices for enterprise applications' }
+            ];
+
+            let serviceCol = 0;
+            const colWidth = 85;
+            const startX = [20, 110];
+
+            services.forEach((service, index) => {
+                if (index > 0 && index % 2 === 0) {
+                    y += 30;
+                    if (y > 250) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                }
+
+                const xPos = startX[index % 2];
+
+                // Service card
+                doc.setDrawColor(lightGray[0], lightGray[1], lightGray[2]);
+                doc.setLineWidth(0.5);
+                doc.roundedRect(xPos, y, colWidth, 25, 2, 2, 'S');
+
+                // Service number
+                doc.setFontSize(20);
+                doc.setFont(undefined, 'bold');
+                doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+                doc.text(service.num, xPos + 5, y + 8);
+
+                // Service title
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'bold');
+                doc.setTextColor(darkText[0], darkText[1], darkText[2]);
+                doc.text(service.title, xPos + 5, y + 15);
+
+                // Service description
+                doc.setFontSize(8);
+                doc.setFont(undefined, 'normal');
+                doc.setTextColor(grayText[0], grayText[1], grayText[2]);
+                const svcLines = doc.splitTextToSize(service.desc, colWidth - 10);
+                doc.text(svcLines, xPos + 5, y + 19);
+            });
+
+            // FOOTER
+            y = 280;
+            doc.setDrawColor(lightGray[0], lightGray[1], lightGray[2]);
+            doc.setLineWidth(0.5);
+            doc.line(20, y, pageWidth - 20, y);
+
+            doc.setFontSize(8);
+            doc.setTextColor(grayText[0], grayText[1], grayText[2]);
+            doc.setFont(undefined, 'italic');
+            doc.text('Generated from portfolio - Hammad Asif © 2024', pageWidth / 2, y + 5, { align: 'center' });
+
+            doc.save('Hammad_Asif_Professional_CV.pdf');
+        }
+    </script>
+</body>
+
+</html>

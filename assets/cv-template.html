@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hadia Fatima - CV Template</title>
+    <style>
+        /* CV Styling for PDF Generation */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 210mm; /* A4 width */
+            margin: 0 auto;
+            padding: 20mm;
+            background: #fff;
+        }
+        
+        .cv-header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 20px;
+        }
+        
+        .cv-name {
+            font-size: 36px;
+            color: #2c3e50;
+            margin: 0;
+            font-weight: 700;
+        }
+        
+        .cv-title {
+            font-size: 20px;
+            color: #3498db;
+            margin: 10px 0;
+            font-weight: 600;
+        }
+        
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .subsection {
+            margin-bottom: 20px;
+        }
+        
+        .subsection-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .subsection-title {
+            font-size: 16px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .subsection-subtitle {
+            font-size: 14px;
+            color: #3498db;
+            font-weight: 600;
+        }
+        
+        .subsection-date {
+            font-size: 14px;
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+        
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .skill-category h4 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .skill-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .skill-list li {
+            margin-bottom: 6px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .skill-list li:before {
+            content: "•";
+            color: #3498db;
+            position: absolute;
+            left: 0;
+            font-size: 18px;
+        }
+        
+        .project-item {
+            margin-bottom: 15px;
+        }
+        
+        .project-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .project-tech {
+            color: #3498db;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+        
+        .project-description {
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .page-break {
+            page-break-before: always;
+        }
+        
+        /* Print styles */
+        @media print {
+            body {
+                padding: 15mm;
+                font-size: 12pt;
+            }
+            
+            .cv-name {
+                font-size: 28pt;
+            }
+            
+            .cv-title {
+                font-size: 16pt;
+            }
+            
+            .section-title {
+                font-size: 16pt;
+            }
+            
+            .no-print {
+                display: none;
+            }
+            
+            a {
+                color: #333;
+                text-decoration: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cv-header">
+        <h1 class="cv-name">Hadia Fatima</h1>
+        <h2 class="cv-title">Full Stack Developer & Software Engineer</h2>
+        <div class="contact-info">
+            <div class="contact-item">
+                <strong>Email:</strong> hadiafatima471@gmail.com
+            </div>
+            <div class="contact-item">
+                <strong>Location:</strong> Lahore, Pakistan
+            </div>
+            <div class="contact-item">
+                <strong>Portfolio:</strong> your-portfolio-url.com
+            </div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3 class="section-title">Professional Summary</h3>
+        <p>Innovative and results-driven Computer Science student with professional software development experience. Specializes in full-stack web and mobile application development using modern technologies including MERN stack, .NET MAUI, Flutter, and React Native. Proven ability to transform complex requirements into efficient, scalable digital solutions with a strong focus on user experience and performance optimization.</p>
+    </div>
+    
+    <div class="section">
+        <h3 class="section-title">Technical Skills</h3>
+        <div class="skills-grid">
+            <div class="skill-category">
+                <h4>Programming Languages</h4>
+                <ul class="skill-list">
+                    <li>Java</li>
+                    <li>C++</li>
+                    <li>C#</li>
+                    <li>Python</li>
+                    <li>PHP</li>
+                    <li>JavaScript</li>
+                    <li>Dart (Flutter)</li>
+                    <li>Kotlin</li>
+                </ul>
+            </div>
+            
+            <div class="skill-category">
+                <h4>Web Development</h4>
+                <ul class="skill-list">
+                    <li>HTML5, CSS3, Bootstrap</li>
+                    <li>React.js, Node.js, Express.js</li>
+                    <li>MongoDB, MySQL</li>
+                    <li>MERN Stack</li>
+                    <li>RESTful APIs</li>
+                    <li>jQuery</li>
+                </ul>
+            </div>
+            
+            <div class="skill-category">
+                <h4>Mobile Development</h4>
+                <ul class="skill-list">
+                    <li>Flutter (Dart)</li>
+                    <li>React Native</li>
+                    <li>.NET MAUI</li>
+                    <li>Android (Kotlin)</li>
+                </ul>
+            </div>
+            
+            <div class="skill-category">
+                <h4>Databases</h4>
+                <ul class="skill-list">
+                    <li>MySQL</li>
+                    <li>MongoDB</li>
+                    <li>SQLite</li>
+                    <li>Oracle SQL</li>
+                    <li>Firebase Realtime Database</li>
+                </ul>
+            </div>
+            
+            <div class="skill-category">
+                <h4>Tools & Technologies</h4>
+                <ul class="skill-list">
+                    <li>Git & GitHub</li>
+                    <li>UI/UX Design (Figma)</li>
+                    <li>Socket Programming</li>
+                    <li>API Integration</li>
+                    <li>Software Testing</li>
+                    <li>Technical Report Writing</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3 class="section-title">Project Experience</h3>
+        
+        <div class="subsection">
+            <div class="subsection-header">
+                <div>
+                    <h4 class="subsection-title">Ruhaniyat App</h4>
+                    <div class="subsection-subtitle">Commercial Android Application</div>
+                </div>
+                <div class="subsection-date">2023</div>
+            </div>
+            <div class="project-tech">Technologies: Kotlin, Firebase, Android SDK</div>
+            <p class="project-description">Commercial Android application featuring religious content including naats, historical moments, Surah, and Hadith. Integrated Firebase for real-time data synchronization and user authentication. Achieved 10,000+ downloads on Google Play Store.</p>
+        </div>
+        
+        <div class="subsection">
+            <div class="subsection-header">
+                <div>
+                    <h4 class="subsection-title">FoodieO Recipe App</h4>
+                    <div class="subsection-subtitle">.NET MAUI Mobile Application</div>
+                </div>
+                <div class="subsection-date">2023</div>
+            </div>
+            <div class="project-tech">Technologies: .NET MAUI, C#, REST APIs</div>
+            <p class="project-description">Cross-platform mobile application for recipe discovery and meal planning. Integrated with external APIs for trending recipes and implemented meal scheduling features with push notifications.</p>
+        </div>
+        
+        <div class="subsection">
+            <div class="subsection-header">
+                <div>
+                    <h4 class="subsection-title">IT Manager</h4>
+                    <div class="subsection-subtitle">Java Web Application</div>
+                </div>
+                <div class="subsection-date">2023</div>
+            </div>
+            <div class="project-tech">Technologies: Java, Maven, WebSocket, MySQL</div>
+            <p class="project-description">Maven-based web application enabling real-time file transfer and editing among connected clients in a networked environment. Implemented secure authentication and role-based access control.</p>
+        </div>
+        
+        <div class="subsection">
+            <div class="subsection-header">
+                <div>
+                    <h4 class="subsection-title">Library Management System</h4>
+                    <div class="subsection-subtitle">C# Desktop Application</div>
+                </div>
+                <div class="subsection-date">2022</div>
+            </div>
+            <div class="project-tech">Technologies: C#, .NET, SQL Server, OOP</div>
+            <p class="project-description">Comprehensive library management system with user authentication, book cataloging, borrowing/returning functionality, and reporting features. Implemented using Object-Oriented Programming principles.</p>
+        </div>
+        
+        <!-- Add more projects as needed -->
+    </div>
+    
+    <div class="page-break"></div>
+    
+    <div class="section">
+        <h3 class="section-title">Professional Experience</h3>
+        
+        <div class="subsection">
+            <div class="subsection-header">
+                <div>
+                    <h4 class="subsection-title">Software House Developer</h4>
+                    <div class="subsection-subtitle">Website Development Specialist</div>
+                </div>
+                <div class="subsection-date">After 4th Semester - Present</div>
+            </div>
+            <ul class="skill-list">
+                <li>Developed and maintained client websites using modern frameworks and technologies</li>
+                <li>Collaborated with cross-functional teams on production-level code</li>
+                <li>Specialized in full-stack web development with focus on responsive design</li>
+                <li>Contributed to multiple client projects ensuring timely delivery and quality standards</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3 class="section-title">Education</h3>
+        
+        <div class="subsection">
+            <div class="subsection-header">
+                <div>
+                    <h4 class="subsection-title">Bachelor of Science in Computer Science</h4>
+                    <div class="subsection-subtitle">Qarshi University, Lahore</div>
+                </div>
+                <div class="subsection-date">2022 - Present (5th Semester)</div>
+            </div>
+            <p>Current CGPA: [Your CGPA] | Relevant Courses: Data Structures & Algorithms, Object-Oriented Programming, Database Systems, Software Engineering, Web Technologies</p>
+        </div>
+        
+        <div class="subsection">
+            <div class="subsection-header">
+                <div>
+                    <h4 class="subsection-title">FSc Engineering</h4>
+                    <div class="subsection-subtitle">Punjab College</div>
+                </div>
+                <div class="subsection-date">2020 - 2022</div>
+            </div>
+            <p>Major Subjects: Mathematics, Physics, Chemistry | Aggregate: 95%</p>
+        </div>
+        
+        <div class="subsection">
+            <div class="subsection-header">
+                <div>
+                    <h4 class="subsection-title">Matriculation (Science)</h4>
+                    <div class="subsection-subtitle">Khayaban Public School</div>
+                </div>
+                <div class="subsection-date">2018 - 2020</div>
+            </div>
+            <p>Major Subjects: Computer Science, Mathematics, Physics | Aggregate: 98%</p>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3 class="section-title">Certifications & Achievements</h3>
+        <ul class="skill-list">
+            <li>Multiple Complex Projects Delivered Successfully</li>
+            <li>Full Stack Development Expertise Certification (if any)</li>
+            <li>Mobile App Development Specialization</li>
+            <li>Academic Excellence in Computer Science</li>
+            <li>Active Participation in Technical Workshops and Seminars</li>
+        </ul>
+    </div>
+    
+    <div class="section no-print" style="margin-top: 50px; padding-top: 20px; border-top: 1px solid #ddd;">
+        <p><strong>Note:</strong> This is a template for your CV. To create your professional CV:</p>
+        <ol>
+            <li>Copy this content into Microsoft Word or Google Docs</li>
+            <li>Update with your actual grades, achievements, and detailed project descriptions</li>
+            <li>Add your contact information and social profiles</li>
+            <li>Export as PDF and save as <code>hadia-cv.pdf</code> in the assets folder</li>
+        </ol>
+        <p>For a more professional look, consider using Canva's resume templates or LaTeX for typesetting.</p>
+    </div>
+    
+    <script>
+        // Add last updated date
+        document.addEventListener('DOMContentLoaded', function() {
+            const dateElement = document.createElement('div');
+            dateElement.style.cssText = 'text-align: right; font-size: 12px; color: #7f8c8d; margin-top: 30px;';
+            dateElement.textContent = 'Last Updated: ' + new Date().toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            document.body.appendChild(dateElement);
+        });
+    </script>
+</body>
+</html>
